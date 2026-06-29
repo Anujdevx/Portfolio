@@ -236,3 +236,16 @@
   .hero { padding: 100px 20px 60px; }
   .scrollDown { display: none; }
 }
+
+.cursor {
+  color: var(--accent-3);
+  margin-left: 2px;
+  animation: blink 0.8s step-end infinite;
+  font-weight: 400;
+}
+
+@keyframes blink {
+  from, to { opacity: 1; }
+  50% { opacity: 0; }
+}
+

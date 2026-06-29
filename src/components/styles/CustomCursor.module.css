@@ -1,32 +1,16 @@
-.cursorDot {
+.cursorCanvas {
   position: fixed;
   top: 0;
   left: 0;
-  width: 8px;
-  height: 8px;
-  background-color: var(--accent);
-  border-radius: 50%;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
-  z-index: 99999;
-  mix-blend-mode: difference;
-}
-
-.cursorRing {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 32px;
-  height: 32px;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 99998;
-  mix-blend-mode: difference;
-  opacity: 0.5;
+  z-index: 999999;
+  display: block;
 }
 
 @media (max-width: 768px) {
-  .cursorDot, .cursorRing {
+  .cursorCanvas {
     display: none;
   }
 }

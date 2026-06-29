@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion, useInView, useMotionValue, useTransform } from "framer-motion";
 import styles from "./styles/TechStack.module.css";
+
 
 /* Inline SVG icons for each technology */
 function JavaIcon() {
@@ -95,16 +96,16 @@ function SpringBootIcon() {
 }
 
 const techItems = [
-  { name: "Java", category: "Language", Icon: JavaIcon, bg: "rgba(0, 116, 189, 0.1)" },
-  { name: "Spring Boot", category: "Backend", Icon: SpringBootIcon, bg: "rgba(109, 179, 63, 0.1)" },
-  { name: "React.js", category: "Frontend", Icon: ReactIcon, bg: "rgba(97, 218, 251, 0.1)" },
-  { name: "Next.js", category: "Full-Stack", Icon: NextjsIcon, bg: "rgba(255, 255, 255, 0.1)" },
-  { name: "Node.js", category: "Runtime", Icon: NodeIcon, bg: "rgba(131, 205, 41, 0.1)" },
-  { name: "Express.js", category: "Backend", Icon: ExpressIcon, bg: "rgba(160, 160, 160, 0.1)" },
-  { name: "MongoDB", category: "Database", Icon: MongoIcon, bg: "rgba(67, 153, 52, 0.1)" },
-  { name: "MySQL", category: "Database", Icon: MySQLIcon, bg: "rgba(0, 97, 138, 0.1)" },
-  { name: "Docker", category: "DevOps", Icon: DockerIcon, bg: "rgba(36, 150, 237, 0.1)" },
-  { name: "REST APIs", category: "Protocol", Icon: RestApiIcon, bg: "rgba(56, 189, 248, 0.1)" }
+  { name: "Java", category: "Language", Icon: JavaIcon, bg: "rgba(0, 116, 189, 0.1)", color: "#3b82f6" },
+  { name: "Spring Boot", category: "Backend", Icon: SpringBootIcon, bg: "rgba(109, 179, 63, 0.1)", color: "#22c55e" },
+  { name: "React.js", category: "Frontend", Icon: ReactIcon, bg: "rgba(97, 218, 251, 0.1)", color: "#06b6d4" },
+  { name: "Next.js", category: "Full-Stack", Icon: NextjsIcon, bg: "rgba(255, 255, 255, 0.1)", color: "#f4f4f5" },
+  { name: "Node.js", category: "Runtime", Icon: NodeIcon, bg: "rgba(131, 205, 41, 0.1)", color: "#4ade80" },
+  { name: "Express.js", category: "Backend", Icon: ExpressIcon, bg: "rgba(160, 160, 160, 0.1)", color: "#a1a1aa" },
+  { name: "MongoDB", category: "Database", Icon: MongoIcon, bg: "rgba(67, 153, 52, 0.1)", color: "#10b981" },
+  { name: "MySQL", category: "Database", Icon: MySQLIcon, bg: "rgba(0, 97, 138, 0.1)", color: "#0284c7" },
+  { name: "Docker", category: "DevOps", Icon: DockerIcon, bg: "rgba(36, 150, 237, 0.1)", color: "#3b82f6" },
+  { name: "REST APIs", category: "Protocol", Icon: RestApiIcon, bg: "rgba(56, 189, 248, 0.1)", color: "#38bdf8" }
 ];
 
 const cardVariants = {
@@ -117,11 +118,267 @@ const cardVariants = {
 };
 
 export default function TechStack() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const containerRef = useRef(null);
+  const canvasRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, margin: "-80px" });
+  
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mediaQuery.matches);
+    const handleMediaChange = (e) => setReducedMotion(e.matches);
+    mediaQuery.addEventListener("change", handleMediaChange);
+    return () => mediaQuery.removeEventListener("change", handleMediaChange);
+  }, []);
+
+  // Physics Simulation
+  useEffect(() => {
+    if (reducedMotion || !mounted || !canvasRef.current) return;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+    let animationFrameId;
+    let width = 0;
+    let height = 0;
+
+    // Mouse coordinates tracker
+    const mouse = { x: -1000, y: -1000, active: false };
+
+    // Setup dimensions and support retina displays (High DPI)
+    const resizeCanvas = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    };
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    // Initialize bubbles with spacing to prevent immediate cluster overlap
+    const radius = 64; // Bubble radius
+    const bubbles = techItems.map((item, idx) => {
+      // Grid positioning layout for initial scatter
+      const cols = 5;
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const startX = width * 0.15 + col * (width * 0.17);
+      const startY = height * 0.25 + row * (height * 0.35);
+
+      return {
+        x: startX,
+        y: startY,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: (Math.random() - 0.5) * 1.5,
+        radius,
+        name: item.name,
+        category: item.category,
+        color: item.color,
+        mass: 1
+      };
+    });
+
+    const handleMouseMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.active = true;
+    };
+
+    const handleMouseLeave = () => {
+      mouse.x = -1000;
+      mouse.y = -1000;
+      mouse.active = false;
+    };
+
+    canvas.addEventListener("mousemove", handleMouseMove);
+    canvas.addEventListener("mouseleave", handleMouseLeave);
+
+    // Simulation loop
+    const updatePhysics = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Draw dynamic connection web
+      for (let i = 0; i < bubbles.length; i++) {
+        for (let j = i + 1; j < bubbles.length; j++) {
+          const b1 = bubbles[i];
+          const b2 = bubbles[j];
+          const dx = b2.x - b1.x;
+          const dy = b2.y - b1.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 190) {
+            ctx.strokeStyle = `rgba(129, 140, 248, ${0.12 * (1 - dist / 190)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(b1.x, b1.y);
+            ctx.lineTo(b2.x, b2.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 2. Update physics parameters
+      bubbles.forEach((bubble) => {
+        // Apply velocity
+        bubble.x += bubble.vx;
+        bubble.y += bubble.vy;
+
+        // Bounce off walls with margin
+        if (bubble.x - bubble.radius < 0) {
+          bubble.x = bubble.radius;
+          bubble.vx *= -1;
+        } else if (bubble.x + bubble.radius > width) {
+          bubble.x = width - bubble.radius;
+          bubble.vx *= -1;
+        }
+
+        if (bubble.y - bubble.radius < 0) {
+          bubble.y = bubble.radius;
+          bubble.vy *= -1;
+        } else if (bubble.y + bubble.radius > height) {
+          bubble.y = height - bubble.radius;
+          bubble.vy *= -1;
+        }
+
+        // Cursor interaction (repulsion)
+        if (mouse.active) {
+          const dx = bubble.x - mouse.x;
+          const dy = bubble.y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const forceRadius = 160;
+
+          if (dist < forceRadius) {
+            const force = (forceRadius - dist) / forceRadius;
+            const angle = Math.atan2(dy, dx);
+            const pushX = Math.cos(angle) * 7.5 * force;
+            const pushY = Math.sin(angle) * 7.5 * force;
+            // Lerp velocity to scatter
+            bubble.vx += (pushX - bubble.vx) * 0.15;
+            bubble.vy += (pushY - bubble.vy) * 0.15;
+          }
+        }
+
+        // Apply friction to prevent infinite velocity compounding
+        const speed = Math.sqrt(bubble.vx * bubble.vx + bubble.vy * bubble.vy);
+        const maxSpeed = 2.2;
+        if (speed > maxSpeed) {
+          bubble.vx *= 0.97;
+          bubble.vy *= 0.97;
+        }
+
+        // General ambient floating force
+        if (speed < 0.25) {
+          bubble.vx += (Math.random() - 0.5) * 0.08;
+          bubble.vy += (Math.random() - 0.5) * 0.08;
+        }
+
+        // 3. Draw bubble
+        ctx.save();
+        
+        // Draw shadow glow matching color accent
+        ctx.shadowColor = bubble.color;
+        ctx.shadowBlur = 14;
+        
+        // Circular borders
+        ctx.strokeStyle = `rgba(${bubble.color === "#f4f4f5" ? "255, 255, 255" : hexToRgb(bubble.color)}, 0.45)`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(bubble.x, bubble.y, bubble.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        
+        ctx.shadowBlur = 0; // Reset shadow for inner elements
+
+        // Fill glass background
+        ctx.fillStyle = "rgba(18, 18, 20, 0.88)";
+        ctx.beginPath();
+        ctx.arc(bubble.x, bubble.y, bubble.radius - 1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Accent glowing core dot
+        ctx.fillStyle = bubble.color;
+        ctx.beginPath();
+        ctx.arc(bubble.x, bubble.y - 20, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw texts
+        ctx.font = "bold 13.5px 'Space Grotesk', sans-serif";
+        ctx.fillStyle = "#fafafa";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(bubble.name, bubble.x, bubble.y + 5);
+
+        ctx.font = "600 8.5px 'Inter', sans-serif";
+        ctx.fillStyle = "#a1a1aa";
+        ctx.fillText(bubble.category.toUpperCase(), bubble.x, bubble.y + 24);
+
+        ctx.restore();
+      });
+
+      // 4. Resolve Bubble-to-Bubble collisions (Elastic collision physics)
+      for (let i = 0; i < bubbles.length; i++) {
+        for (let j = i + 1; j < bubbles.length; j++) {
+          const b1 = bubbles[i];
+          const b2 = bubbles[j];
+          const dx = b2.x - b1.x;
+          const dy = b2.y - b1.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const minDist = b1.radius + b2.radius;
+
+          if (dist < minDist) {
+            // Correct position overlap instantly to prevent bubbles gluing together
+            const overlap = minDist - dist;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            b1.x -= nx * overlap * 0.5;
+            b1.y -= ny * overlap * 0.5;
+            b2.x += nx * overlap * 0.5;
+            b2.y += ny * overlap * 0.5;
+
+            // Compute standard 1D elastic collision impulses along collision normal
+            const kx = b1.vx - b2.vx;
+            const ky = b1.vy - b2.vy;
+            const impulse = 2 * (nx * kx + ny * ky) / (b1.mass + b2.mass);
+
+            b1.vx -= impulse * nx * b2.mass;
+            b1.vy -= impulse * ny * b2.mass;
+            b2.vx += impulse * nx * b1.mass;
+            b2.vy += impulse * ny * b1.mass;
+          }
+        }
+      }
+
+      animationFrameId = requestAnimationFrame(updatePhysics);
+    };
+
+    updatePhysics();
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("resize", resizeCanvas);
+      canvas.removeEventListener("mousemove", handleMouseMove);
+      canvas.removeEventListener("mouseleave", handleMouseLeave);
+    };
+  }, [reducedMotion, mounted]);
+
+  // Utility to convert hex colors to rgb for custom opacity border glow
+  const hexToRgb = (hex) => {
+    const bigint = parseInt(hex.replace("#", ""), 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+    return `${r}, ${g}, ${b}`;
+  };
 
   return (
-    <section id="tech" className={styles.techSection} ref={ref}>
+    <section id="tech" className={styles.techSection} ref={containerRef}>
       <div className={styles.header}>
         <motion.div className={styles.label} initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
           Tech Stack
@@ -134,11 +391,25 @@ export default function TechStack() {
         </motion.p>
       </div>
 
-      <div className={styles.grid}>
-        {techItems.map((item, i) => (
-          <TechCard key={item.name} item={item} index={i} isInView={isInView} />
-        ))}
-      </div>
+      {reducedMotion ? (
+        // Standard Accessible Layout Fallback
+        <div className={styles.grid}>
+          {techItems.map((item, i) => (
+            <TechCard key={item.name} item={item} index={i} isInView={isInView} />
+          ))}
+        </div>
+      ) : (
+        // Premium Physics Canvas Simulation
+        <motion.div 
+          className={styles.canvasContainer}
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        >
+          <canvas ref={canvasRef} className={styles.canvas} />
+          <div className={styles.instructions}>Move cursor near to scatter bubbles</div>
+        </motion.div>
+      )}
     </section>
   );
 }
@@ -182,16 +453,14 @@ function TechCard({ item, index, isInView }) {
         transformPerspective: 1000,
       }}
     >
-      <motion.div 
-        className={styles.iconWrap} 
-        style={{ background: item.bg, transform: "translateZ(30px)" }}
-      >
+      <div className={styles.iconWrap} style={{ background: item.bg }}>
         <item.Icon />
-      </motion.div>
-      <div style={{ transform: "translateZ(20px)" }}>
+      </div>
+      <div>
         <div className={styles.cardName}>{item.name}</div>
         <div className={styles.cardCategory}>{item.category}</div>
       </div>
     </motion.div>
   );
 }
+

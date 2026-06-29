@@ -1,16 +1,52 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
+import ParticleMatrix from "@/components/ParticleMatrix";
+import Magnetic from "@/components/Magnetic";
 import styles from "./styles/Hero.module.css";
-
 
 export default function Hero() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
 
+  // Typewriter effect state
+  const phrases = ["perform.", "scale.", "engage."];
+  const [index, setIndex] = useState(0);
+  const [subIndex, setSubIndex] = useState(0);
+  const [reverse, setReverse] = useState(false);
+  const [text, setText] = useState("");
+
+  useEffect(() => {
+    if (subIndex === phrases[index].length + 1 && !reverse) {
+      // Pause at the end of word before deleting
+      const timeout = setTimeout(() => setReverse(true), 2200);
+      return () => clearTimeout(timeout);
+    }
+
+    if (subIndex === 0 && reverse) {
+      // Move to next word when current word is completely deleted
+      setReverse(false);
+      setIndex((prev) => (prev + 1) % phrases.length);
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      setSubIndex((prev) => prev + (reverse ? -1 : 1));
+    }, reverse ? 60 : 120);
+
+    return () => clearTimeout(timeout);
+  }, [subIndex, reverse, index]);
+
+  useEffect(() => {
+    setText(phrases[index].substring(0, subIndex));
+  }, [subIndex, index]);
+
   return (
     <section id="home" className={styles.hero} ref={ref}>
+      {/* 3D Particle Matrix background */}
+      <ParticleMatrix />
+
       {/* Background orbs */}
       <div className={styles.heroBg} aria-hidden="true">
         <div className={styles.glowOrb1} />
@@ -35,12 +71,13 @@ export default function Hero() {
           Available for new projects
         </motion.div>
 
-        {/* Title */}
+        {/* Title with typewriter */}
         <h1 className={styles.heroTitle}>
           I build digital
           <br />
           experiences that{" "}
-          <span className={styles.gradientText}>perform.</span>
+          <span className={styles.gradientText}>{text}</span>
+          <span className={styles.cursor}>|</span>
         </h1>
 
         {/* Subtitle */}
@@ -49,15 +86,19 @@ export default function Hero() {
           brand platforms, and scalable systems — from concept to deployment.
         </p>
 
-        {/* CTAs */}
+        {/* Magnetic CTAs */}
         <div className={styles.heroCtas}>
-          <a href="#projects" className={styles.ctaPrimary}>
-            View My Work
-            <span className={styles.ctaArrow}>→</span>
-          </a>
-          <a href="#contact" className={styles.ctaSecondary}>
-            Get In Touch
-          </a>
+          <Magnetic>
+            <a href="#projects" className={styles.ctaPrimary}>
+              View My Work
+              <span className={styles.ctaArrow}>→</span>
+            </a>
+          </Magnetic>
+          <Magnetic>
+            <a href="#contact" className={styles.ctaSecondary}>
+              Get In Touch
+            </a>
+          </Magnetic>
         </div>
 
       </motion.div>
@@ -70,3 +111,4 @@ export default function Hero() {
     </section>
   );
 }
+

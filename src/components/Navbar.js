@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Magnetic from "@/components/Magnetic";
 import styles from "./styles/Navbar.module.css";
+
 
 const links = [
   { label: "Projects", href: "#projects" },
@@ -37,10 +39,13 @@ export default function Navbar() {
               </li>
             ))}
             <li>
-              <a href="#contact" className={styles.navCta}>
-                Let&apos;s Talk
-              </a>
+              <Magnetic>
+                <a href="#contact" className={styles.navCta}>
+                  Let&apos;s Talk
+                </a>
+              </Magnetic>
             </li>
+
           </ul>
 
           <button

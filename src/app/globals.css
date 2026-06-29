@@ -119,3 +119,12 @@ img { display: block; max-width: 100%; }
   .section-padding { padding: 60px 0; }
   .container { padding: 0 16px; }
 }
+
+@media (min-width: 769px) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+

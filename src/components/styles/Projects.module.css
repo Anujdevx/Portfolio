@@ -238,3 +238,40 @@
   .cardBody { padding: 20px; }
   .cardTitle { font-size: 1.1rem; }
 }
+
+/* ── Filter Tabs ── */
+.filterContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: -20px auto 48px;
+  flex-wrap: wrap;
+  max-width: 1200px;
+  padding: 0 24px;
+}
+
+.filterTab {
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+
+.filterTab:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.filterTabActive {
+  border-color: var(--accent);
+  color: #fff;
+  background: var(--accent-glow);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+

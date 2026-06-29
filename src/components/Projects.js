@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView, useMotionValue, useTransform } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { motion, useInView, useMotionValue, useTransform, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import styles from "./styles/Projects.module.css";
 
@@ -27,6 +27,7 @@ const projects = [
     tags: ["React.js", "Express.js", "MongoDB", "JWT"],
     image: "/projects/expensio.png",
     liveUrl: "https://expense-tracker-hazel-rho.vercel.app/",
+    githubUrl: null,
     featured: false,
   },
   {
@@ -38,6 +39,7 @@ const projects = [
     tags: ["React.js", "Vite", "CSS3"],
     image: "/projects/design&words.png",
     liveUrl: "https://designandwords.netlify.app",
+    githubUrl: null,
     featured: false,
   },
   {
@@ -49,6 +51,7 @@ const projects = [
     tags: ["React.js", "Vite", "Responsive Design"],
     image: "/projects/vanshdeep.png",
     liveUrl: "https://vanshdeep.netlify.app",
+    githubUrl: null,
     featured: true,
   },
   {
@@ -60,6 +63,7 @@ const projects = [
     tags: ["React.js", "API Integration", "Maps"],
     image: "/projects/tourist.png",
     liveUrl: "https://smart-tourist-safety.netlify.app",
+    githubUrl: null,
     featured: false,
   },
   {
@@ -71,6 +75,7 @@ const projects = [
     tags: ["React.js", "Vite", "UI/UX"],
     image: "/projects/ashadeep.png",
     liveUrl: "https://ashadeep.netlify.app",
+    githubUrl: null,
     featured: false,
   },
   {
@@ -82,22 +87,10 @@ const projects = [
     tags: ["React.js", "Vite", "PWA", "Tailwind"],
     image: "/projects/nms.png",
     liveUrl: "https://nms-lms.netlify.app",
+    githubUrl: null,
     featured: false,
   },
 ];
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.6,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  }),
-};
 
 function ExternalIcon() {
   return (
@@ -117,62 +110,99 @@ function GithubIcon() {
 }
 
 export default function Projects() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, margin: "-80px" });
+  const [activeTab, setActiveTab] = useState("all");
+  const [filteredProjects, setFilteredProjects] = useState(projects);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mediaQuery.matches);
+    const handleChange = (e) => setReducedMotion(e.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === "all") {
+      setFilteredProjects(projects);
+    } else if (activeTab === "featured") {
+      setFilteredProjects(projects.filter((p) => p.featured));
+    } else if (activeTab === "systems") {
+      setFilteredProjects(
+        projects.filter(
+          (p) =>
+            p.tags.includes("WebRTC") ||
+            p.tags.includes("Node.js") ||
+            p.tags.includes("Spring Boot") ||
+            p.tags.includes("MongoDB")
+        )
+      );
+    } else if (activeTab === "websites") {
+      setFilteredProjects(
+        projects.filter(
+          (p) =>
+            p.tags.includes("CSS3") ||
+            p.tags.includes("UI/UX") ||
+            p.tags.includes("Responsive Design") ||
+            p.tags.includes("Tailwind")
+        )
+      );
+    }
+  }, [activeTab]);
 
   return (
-    <section id="projects" className={styles.projectsSection} ref={ref}>
+    <section id="projects" className={styles.projectsSection} ref={containerRef}>
       <div className={styles.header}>
-        <motion.div
-          className={styles.label}
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-        >
+        <motion.div className={styles.label} initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
           Selected Work
         </motion.div>
-        <motion.h2
-          className={styles.title}
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.1 }}
-        >
+        <motion.h2 className={styles.title} initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.1 }}>
           Projects that shipped.
         </motion.h2>
-        <motion.p
-          className={styles.subtitle}
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          From peer-to-peer networking to brand platforms — every project is
-          built for performance, scalability, and real users.
+        <motion.p className={styles.subtitle} initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.2 }}>
+          From peer-to-peer networking to brand platforms — every project is built for performance, scalability, and real users.
         </motion.p>
       </div>
 
-      <div className={styles.grid}>
-        {projects.map((project, i) => (
-          <ProjectCard key={project.id} project={project} index={i} isInView={isInView} />
-        ))}
-      </div>
+      <motion.div 
+        className={styles.filterContainer}
+        initial={{ opacity: 0, y: 15 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.5, delay: 0.3 }}
+      >
+        <button className={`${styles.filterTab} ${activeTab === "all" ? styles.filterTabActive : ""}`} onClick={() => setActiveTab("all")}>All Projects</button>
+        <button className={`${styles.filterTab} ${activeTab === "featured" ? styles.filterTabActive : ""}`} onClick={() => setActiveTab("featured")}>Featured</button>
+        <button className={`${styles.filterTab} ${activeTab === "systems" ? styles.filterTabActive : ""}`} onClick={() => setActiveTab("systems")}>Systems & SaaS</button>
+        <button className={`${styles.filterTab} ${activeTab === "websites" ? styles.filterTabActive : ""}`} onClick={() => setActiveTab("websites")}>Websites</button>
+      </motion.div>
+
+      <motion.div className={styles.grid} layout={!reducedMotion}>
+        <AnimatePresence mode="popLayout">
+          {filteredProjects.map((project, i) => (
+            <ProjectCard key={project.id} project={project} index={i} isInView={isInView} reducedMotion={reducedMotion} />
+          ))}
+        </AnimatePresence>
+      </motion.div>
     </section>
   );
 }
 
-function ProjectCard({ project, index, isInView }) {
+function ProjectCard({ project, index, isInView, reducedMotion }) {
   const x = useMotionValue(0.5);
   const y = useMotionValue(0.5);
 
-  const rotateX = useTransform(y, [0, 1], [7, -7]);
-  const rotateY = useTransform(x, [0, 1], [-7, 7]);
+  const rotateX = useTransform(y, [0, 1], [8, -8]);
+  const rotateY = useTransform(x, [0, 1], [-8, 8]);
 
   const handleMouseMove = (e) => {
+    if (reducedMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
-    
     x.set(mouseX / width);
     y.set(mouseY / height);
   };
@@ -184,22 +214,23 @@ function ProjectCard({ project, index, isInView }) {
 
   return (
     <motion.div
+      layout={!reducedMotion}
+      initial={{ opacity: 0, scale: 0.9, y: 30 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95, y: 20 }}
+      transition={{ type: "spring", stiffness: 260, damping: 26 }}
       className={`${styles.card} ${project.featured ? styles.featured : ""}`}
-      variants={cardVariants}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      custom={index}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{
+      whileHover={reducedMotion ? {} : { scale: 1.015 }}
+      style={reducedMotion ? {} : {
         rotateX,
         rotateY,
         transformPerspective: 1000,
       }}
     >
-      <div style={{ transform: "translateZ(20px)" }}>
-        {/* Image */}
-        <div className={styles.cardImage}>
+      <div style={{ transformStyle: "preserve-3d", display: "flex", flexDirection: "column", height: "100%", width: "100%" }}>
+        <div className={styles.cardImage} style={{ transform: "translateZ(18px)", transformStyle: "preserve-3d" }}>
           <Image
             src={project.image}
             alt={project.name}
@@ -209,30 +240,32 @@ function ProjectCard({ project, index, isInView }) {
             unoptimized
           />
           <div className={styles.cardImageOverlay} />
-
           {project.liveUrl && (
-            <span className={styles.liveBadge}>
+            <span className={styles.liveBadge} style={{ transform: "translateZ(30px)" }}>
               <span className={styles.liveDot} />
               Live
             </span>
           )}
         </div>
 
-        {/* Body */}
-        <div className={styles.cardBody}>
-          <div className={styles.cardType}>{project.type}</div>
-          <h3 className={styles.cardTitle}>{project.name}</h3>
-          <p className={styles.cardDesc}>{project.description}</p>
-
-          <div className={styles.tags}>
+        <div className={styles.cardBody} style={{ transform: "translateZ(32px)", transformStyle: "preserve-3d" }}>
+          <div className={styles.cardType} style={{ transform: "translateZ(15px)" }}>
+            {project.type}
+          </div>
+          <h3 className={styles.cardTitle} style={{ transform: "translateZ(25px)" }}>
+            {project.name}
+          </h3>
+          <p className={styles.cardDesc} style={{ transform: "translateZ(20px)" }}>
+            {project.description}
+          </p>
+          <div className={styles.tags} style={{ transform: "translateZ(40px)" }}>
             {project.tags.map((tag) => (
               <span key={tag} className={styles.tag}>
                 {tag}
               </span>
             ))}
           </div>
-
-          <div className={styles.cardFooter}>
+          <div className={styles.cardFooter} style={{ transform: "translateZ(20px)" }}>
             {project.liveUrl && (
               <a
                 href={project.liveUrl}

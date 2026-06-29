@@ -3,7 +3,9 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import Image from "next/image";
+import Magnetic from "@/components/Magnetic";
 import styles from "./styles/About.module.css";
+
 
 export default function About() {
   const ref = useRef(null);
@@ -32,10 +34,13 @@ export default function About() {
           </p>
           
           <div className={styles.actions}>
-            <a href="/resume/Anuj_Resume.pdf" download className={styles.resumeBtn}>
-              Download Resume
-            </a>
+            <Magnetic>
+              <a href="/resume/Anuj_Resume.pdf" download className={styles.resumeBtn}>
+                Download Resume
+              </a>
+            </Magnetic>
           </div>
+
         </motion.div>
 
         {/* Right: Image */}
