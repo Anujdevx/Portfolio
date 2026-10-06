@@ -1,196 +1,166 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import SectionHeader from "@/components/SectionHeader";
+import { spotlight } from "@/components/spotlight";
+import useMedia from "@/components/useMedia";
 import styles from "./styles/Experience.module.css";
 
+// Newest first. Bullets and skills follow the resume.
 const experiences = [
+  {
+    id: "xebia",
+    date: "June 2026 — August 2026",
+    duration: "8 weeks",
+    role: "Software Engineering Intern",
+    company: "Xebia",
+    points: [
+      "Developed a microservices-based exam platform, integrating a Next.js frontend with FastAPI backend services via a Traefik gateway.",
+      "Integrated self-hosted Judge0 in Docker to securely compile and evaluate untrusted user code submissions.",
+      "Optimized local development workflows using Docker volume mounts to bypass strict validation and eliminate image rebuilds.",
+    ],
+    skills: ["Microservices", "Docker", "FastAPI", "Next.js"],
+  },
   {
     id: "designwords",
     date: "June 2025 — September 2025",
+    duration: "16 weeks",
     role: "Software Engineering Intern",
     company: "Design & Words",
-    description: [
-      "Delivered full-stack features across the product lifecycle — from API design to frontend implementation. Worked within cross-functional teams to translate product requirements into scalable, maintainable code.",
-      "Contributed to architectural discussions and participated in code review processes that strengthened the overall engineering culture.",
+    points: [
+      "Built 5+ responsive landing pages using React.js, ensuring 100% adherence to Figma design systems.",
+      "Analyzed performance bottlenecks using Chrome Lighthouse, implementing lazy loading to cut load time by 35%.",
+      "Collaborated with SEO specialists to implement schema markup, achieving a 15% increase in organic traffic.",
     ],
+    skills: ["Frontend Optimization", "SEO Integration", "React.js"],
   },
   {
     id: "zedsa",
     date: "December 2024 — May 2025",
+    duration: "24 weeks",
     role: "Software Engineering Intern",
     company: "Zedsa Solutions",
-    description: [
-      "Owned end-to-end integration of core platform features, building RESTful API endpoints and connecting them to dynamic React-based interfaces.",
-      "Collaborated with backend and design teams to ensure seamless data flow between services. Took responsibility for debugging production issues and implementing fixes across the full stack.",
+    points: [
+      "Developed a library of reusable React components, reducing development time for future sprints.",
+      "Integrated RESTful APIs to fetch real-time data, using Context API for efficient state management.",
+      "Maintained high code quality standards through strict participation in peer code reviews and testing.",
     ],
+    skills: ["Component Architecture", "State Management", "Cross-browser Debugging"],
   },
 ];
 
-const entryVariants = {
-  hidden: { opacity: 0, x: 30 },
-  visible: (i) => ({
-    opacity: 1,
-    x: 0,
-    transition: {
-      delay: i * 0.2,
-      duration: 0.6,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  }),
-};
+function EntryCard({ exp }) {
+  return (
+    <div className={`${styles.entryCard} spot`} onMouseMove={spotlight}>
+      <div className={styles.entryTop}>
+        <span className={styles.entryDate}>{exp.date}</span>
+        <span className={styles.entryDuration}>{exp.duration}</span>
+      </div>
+      <h3 className={styles.entryRole}>{exp.role}</h3>
+      <div className={styles.entryCompany}>{exp.company}</div>
+      <ul className={styles.entryPoints}>
+        {exp.points.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+      <ul className={styles.skills} aria-label="Skills learnt">
+        {exp.skills.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const header = (
+  <SectionHeader index="04" label="Experience">
+    Where I&apos;ve <em>contributed</em>.
+  </SectionHeader>
+);
 
 export default function Experience() {
   const sectionRef = useRef(null);
-  const wrapperRef = useRef(null);
   const timelineRef = useRef(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-80px" });
+  const reduced = useReducedMotion();
+  const isDesktop = useMedia("(min-width: 769px)");
+  const horizontal = isDesktop && !reduced;
 
-  const [isDesktop, setIsDesktop] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
+  // Desktop: pin the section and scroll the timeline sideways.
   useEffect(() => {
-    setMounted(true);
-    
-    // Check user preference for reduced motion
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(motionQuery.matches);
-    const handleMotionChange = (e) => setReducedMotion(e.matches);
-    motionQuery.addEventListener("change", handleMotionChange);
+    if (!horizontal) return;
 
-    // Responsive horizontal check (only on screens wider than 768px)
-    const resizeQuery = window.matchMedia("(min-width: 769px)");
-    setIsDesktop(resizeQuery.matches);
-    const handleResizeChange = (e) => setIsDesktop(e.matches);
-    resizeQuery.addEventListener("change", handleResizeChange);
-
-    return () => {
-      motionQuery.removeEventListener("change", handleMotionChange);
-      resizeQuery.removeEventListener("change", handleResizeChange);
-    };
-  }, []);
-
-  // GSAP ScrollTrigger initialization for horizontal scroll
-  useEffect(() => {
-    if (!mounted || !isDesktop || reducedMotion) return;
-
-    // Register ScrollTrigger
     gsap.registerPlugin(ScrollTrigger);
+    // gsap.context reverts the pin spacer on cleanup so React's DOM stays intact.
+    const ctx = gsap.context(() => {
+      const scrollWidth = timelineRef.current.scrollWidth - window.innerWidth;
+      gsap.to(timelineRef.current, {
+        x: -scrollWidth,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          pin: true,
+          scrub: 1.2,
+          start: "top top",
+          end: () => `+=${scrollWidth + 200}`,
+          invalidateOnRefresh: true,
+        },
+      });
+    }, sectionRef);
 
-    const timeline = timelineRef.current;
-    const section = sectionRef.current;
-
-    // Scroll width of the horizontal timeline
-    const scrollWidth = timeline.scrollWidth - window.innerWidth;
-
-    const st = gsap.to(timeline, {
-      x: -scrollWidth,
-      ease: "none",
-      scrollTrigger: {
-        trigger: section,
-        pin: true,
-        scrub: 1.2,
-        start: "top top",
-        end: () => `+=${scrollWidth + 200}`,
-        invalidateOnRefresh: true,
-      },
-    });
-
-    return () => {
-      st.kill();
-      // Clean up all ScrollTriggers on unmount
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
-  }, [isDesktop, reducedMotion, mounted]);
-
-  // Mobile / Reduced Motion layout (standard vertical timeline)
-  const renderVerticalTimeline = () => (
-    <div className={styles.timeline}>
-      {experiences.map((exp, i) => (
-        <motion.div
-          key={exp.id}
-          className={styles.entry}
-          variants={entryVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-          custom={i}
-        >
-          <div className={styles.node}>
-            <div className={styles.dot} />
-          </div>
-
-          <div className={styles.entryCard}>
-            <div className={styles.entryDate}>{exp.date}</div>
-            <h3 className={styles.entryRole}>{exp.role}</h3>
-            <div className={styles.entryCompany}>{exp.company}</div>
-            <div className={styles.entryDesc}>
-              {exp.description.map((p, idx) => (
-                <p key={idx}>{p}</p>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      ))}
-    </div>
-  );
+    return () => ctx.revert();
+  }, [horizontal]);
 
   return (
     <section id="experience" className={styles.expSection} ref={sectionRef}>
-      {mounted && isDesktop && !reducedMotion ? (
-        // Premium Horizontal Scrollytelling Timeline
+      {horizontal ? (
         <div className={styles.pinContainer}>
-          <div className={styles.header}>
-            <motion.div className={styles.label} initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-              Experience
-            </motion.div>
-            <motion.h2 className={styles.title} initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.1 }}>
-              Where I&apos;ve contributed.
-            </motion.h2>
-          </div>
+          <div className={styles.pinHeader}>{header}</div>
 
-          <div className={styles.scrollWrapper} ref={wrapperRef}>
+          <div className={styles.scrollWrapper}>
             <div className={styles.timelineHorizontal} ref={timelineRef}>
-              {/* Dynamic Connecting Line */}
               <div className={styles.horizontalLine} />
-              
+
               {experiences.map((exp, i) => (
                 <motion.div
                   key={exp.id}
                   className={styles.horizontalEntry}
                   initial={{ opacity: 0, y: 40 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.8, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div className={styles.horizontalDot} />
-                  <div className={styles.entryCard}>
-                    <div className={styles.entryDate}>{exp.date}</div>
-                    <h3 className={styles.entryRole}>{exp.role}</h3>
-                    <div className={styles.entryCompany}>{exp.company}</div>
-                    <div className={styles.entryDesc}>
-                      {exp.description.map((p, idx) => (
-                        <p key={idx}>{p}</p>
-                      ))}
-                    </div>
-                  </div>
+                  <EntryCard exp={exp} />
                 </motion.div>
               ))}
             </div>
           </div>
         </div>
       ) : (
-        // Standard Vertical Timeline Fallback for Accessibility/Mobile
-        <>
-          <div className={styles.header}>
-            <div className={styles.label}>Experience</div>
-            <h2 className={styles.title}>Where I&apos;ve contributed.</h2>
+        <div className={styles.verticalWrap}>
+          {header}
+          <div className={styles.timeline}>
+            {experiences.map((exp, i) => (
+              <motion.div
+                key={exp.id}
+                className={styles.entry}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.6, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className={styles.node}>
+                  <div className={styles.dot} />
+                </div>
+                <EntryCard exp={exp} />
+              </motion.div>
+            ))}
           </div>
-          {renderVerticalTimeline()}
-        </>
+        </div>
       )}
     </section>
   );
 }
-

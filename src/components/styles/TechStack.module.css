@@ -1,4 +1,4 @@
-/* TechStack — Icons grid */
+/* TechStack — grouped bento of chips */
 
 .techSection {
   padding: 120px 0;
@@ -6,145 +6,160 @@
 }
 
 .techSection::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
 }
 
-.header {
-  max-width: 1200px;
-  margin: 0 auto 64px;
-  padding: 0 24px;
+.inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
 }
 
-.label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--accent);
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: -24px 0 16px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-bottom: 16px;
+  color: var(--text-muted);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-bottom: 16px;
-}
-
-.subtitle {
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  max-width: 480px;
-  line-height: 1.7;
+.newDot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-warm);
+  box-shadow: 0 0 8px var(--accent-warm);
 }
 
 .grid {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 16px;
 }
 
-.card {
-  transform-style: preserve-3d;
-
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 24px;
+.group {
+  grid-column: span 2;
+  padding: 26px;
+  border-radius: var(--radius);
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: border-color 0.3s, transform 0.5s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s, background 0.3s;
+  transition: border-color var(--transition);
 }
 
-.card:hover {
-  border-color: var(--border-hover);
-  transform: translateY(-4px);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.2);
-  background: var(--bg-card-hover);
-}
+.half { grid-column: span 3; }
 
-.iconWrap {
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
+.group:hover { border-color: var(--border-hover); }
+
+.groupHead {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.3s;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
-.card:hover .iconWrap { transform: scale(1.1); }
-
-.iconWrap svg { width: 28px; height: 28px; }
-
-.cardName {
+.groupTitle {
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.cardCategory {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.86rem;
   font-weight: 500;
-  margin-top: 2px;
+  color: var(--text-secondary);
+  transition: color var(--transition), border-color var(--transition), background var(--transition),
+    transform var(--transition-spring);
 }
 
-@media (max-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+.chip:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-2px);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background: var(--text-secondary);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  transition: background var(--transition);
+}
+
+.chip:hover .icon { background: var(--accent); }
+
+/* Text stand-in for technologies without an icon (REST, WebSockets, AWS) */
+.mono {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .group { grid-column: span 3; }
+  .group:nth-child(3) { grid-column: span 6; }
+}
+
 @media (max-width: 768px) {
   .techSection { padding: 80px 0; }
-  .header { margin-bottom: 40px; padding: 0 20px; }
-  .grid { grid-template-columns: repeat(2, 1fr); padding: 0 20px; gap: 12px; }
-  .card { padding: 18px; gap: 12px; }
-
-  .iconWrap { width: 40px; height: 40px; }
-  .iconWrap svg { width: 24px; height: 24px; }
+  .legend { margin: -12px 0 14px; }
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .group,
+  .group:nth-child(3),
+  .half { grid-column: span 1; padding: 20px; }
 }
-@media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
-
-.canvasContainer {
-  width: 100%;
-  max-width: 1200px;
-  height: 520px;
-  margin: 0 auto;
-  position: relative;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: radial-gradient(circle at 50% 50%, rgba(20, 20, 23, 0.5) 0%, var(--bg-card) 100%);
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
-}
-
-.canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.instructions {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  pointer-events: none;
-  font-family: var(--font-mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-

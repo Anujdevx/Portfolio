@@ -1,122 +1,215 @@
-/* Contact — CTA section */
+/* Contact — CTA with a big email line and social cards */
 
 .contactSection {
-  padding: 120px 0 80px;
+  position: relative;
+  padding: 120px 0 96px;
+}
+
+.contactSection::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+}
+
+/* soft glow behind the call to action */
+.contactSection::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: min(900px, 90vw);
+  height: 420px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(142, 144, 255, 0.13), transparent 65%);
+  filter: blur(50px);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .contactInner {
-  max-width: 720px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 0 24px;
-  text-align: center;
+  padding: 0 var(--page-gutter);
 }
 
-.label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--accent);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 16px;
-}
-
-.title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-bottom: 16px;
-}
-
-.subtitle {
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  margin-bottom: 48px;
-}
-
-/* ── Link Cards Row ── */
-.linksRow {
+/* ── Email ── */
+.emailRow {
   display: flex;
-  gap: 16px;
-  justify-content: center;
+  align-items: stretch;
   flex-wrap: wrap;
-  margin-bottom: 48px;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.emailLink {
+  flex: 1 1 360px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-hover);
+  background: var(--bg-card);
+  transition: border-color var(--transition), transform var(--transition-spring);
+}
+
+.emailLink:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.emailLink .linkIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.emailText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.6vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.emailArrow,
+.linkArrow {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  transition: transform var(--transition), color var(--transition);
+}
+
+.emailLink:hover .emailArrow,
+.linkCard:hover .linkArrow {
+  color: var(--accent);
+  transform: translate(3px, -3px);
+}
+
+.copyBtn {
+  flex: 0 0 auto;
+  min-width: 140px;
+  padding: 0 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-hover);
+  background: rgba(255, 255, 255, 0.04);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.copyBtn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--border-active);
+}
+
+.srStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ── Social cards ── */
+.linksRow {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
 }
 
 .linkCard {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px 28px;
+  gap: 14px;
+  padding: 18px 22px;
   border-radius: var(--radius);
   background: var(--bg-card);
   border: 1px solid var(--border);
-  transition: all var(--transition);
-  text-decoration: none;
+  transition: border-color var(--transition), transform var(--transition-spring);
 }
 
 .linkCard:hover {
   border-color: var(--border-hover);
-  background: var(--bg-card-hover);
   transform: translateY(-3px);
-  box-shadow: var(--shadow-card);
 }
 
 .linkIcon {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   color: var(--accent);
   flex-shrink: 0;
 }
 
 .linkInfo {
-  text-align: left;
+  flex: 1;
+  min-width: 0;
 }
 
 .linkLabel {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  color: var(--text-muted);
 }
 
 .linkValue {
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--text);
-  margin-top: 2px;
-}
-
-/* ── Divider ── */
-.divider {
-  width: 60px;
-  height: 1px;
-  background: var(--border);
-  margin: 0 auto 32px;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ── Footer ── */
 .footer {
-  text-align: center;
-  padding: 0 24px 40px;
+  padding: 0 var(--page-gutter) 40px;
+}
+
+.footerInner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .footerText {
-  font-size: 0.78rem;
-  color: var(--text-dim);
+  font-size: 0.8rem;
+  color: var(--text-muted);
   letter-spacing: 0.02em;
 }
 
-.footerText .name {
+.footerText .name { color: var(--text-secondary); }
+
+.toTop {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-muted);
+  transition: color var(--transition);
 }
 
-/* ── Responsive ── */
+.toTop:hover { color: var(--accent); }
+
+@media (max-width: 860px) {
+  .linksRow { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 768px) {
-  .contactSection { padding: 80px 0 60px; }
-  .contactInner { padding: 0 20px; }
-  .linksRow { flex-direction: column; align-items: center; }
-  .linkCard { width: 100%; max-width: 320px; }
+  .contactSection { padding: 80px 0 72px; }
+  .emailLink { padding: 18px 20px; }
+  .copyBtn { flex: 1 1 100%; padding: 14px; }
 }

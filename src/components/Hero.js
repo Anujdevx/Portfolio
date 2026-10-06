@@ -1,53 +1,55 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { motion, useInView } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import ParticleMatrix from "@/components/ParticleMatrix";
 import Magnetic from "@/components/Magnetic";
 import styles from "./styles/Hero.module.css";
 
-export default function Hero() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
+const phrases = ["perform.", "scale.", "engage."];
 
-  // Typewriter effect state
-  const phrases = ["perform.", "scale.", "engage."];
+// Numbers come from the NEXUS and Gauntlet write-ups (see Projects.js).
+const stats = [
+  { value: "10", label: "Go microservices on one event bus", from: "NEXUS" },
+  { value: "167k", label: "junction road graph, routed in ~30 ms", from: "NEXUS" },
+  { value: "<1s", label: "from an SOS to an ambulance assigned", from: "NEXUS" },
+  { value: "4", label: "languages graded in single-use sandboxes", from: "Gauntlet" },
+];
+
+export default function Hero() {
+  const reduced = useReducedMotion();
+
+  // Typewriter: type a phrase, hold, delete it, move to the next.
   const [index, setIndex] = useState(0);
   const [subIndex, setSubIndex] = useState(0);
   const [reverse, setReverse] = useState(false);
-  const [text, setText] = useState("");
 
   useEffect(() => {
-    if (subIndex === phrases[index].length + 1 && !reverse) {
-      // Pause at the end of word before deleting
-      const timeout = setTimeout(() => setReverse(true), 2200);
-      return () => clearTimeout(timeout);
-    }
+    if (reduced) return;
 
-    if (subIndex === 0 && reverse) {
-      // Move to next word when current word is completely deleted
-      setReverse(false);
-      setIndex((prev) => (prev + 1) % phrases.length);
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      setSubIndex((prev) => prev + (reverse ? -1 : 1));
-    }, reverse ? 60 : 120);
-
+    const holding = !reverse && subIndex === phrases[index].length + 1;
+    const timeout = setTimeout(
+      () => {
+        if (holding) {
+          setReverse(true);
+        } else if (reverse && subIndex === 0) {
+          setReverse(false);
+          setIndex((prev) => (prev + 1) % phrases.length);
+        } else {
+          setSubIndex((prev) => prev + (reverse ? -1 : 1));
+        }
+      },
+      holding ? 2200 : reverse ? 60 : 120
+    );
     return () => clearTimeout(timeout);
-  }, [subIndex, reverse, index]);
+  }, [subIndex, reverse, index, reduced]);
 
-  useEffect(() => {
-    setText(phrases[index].substring(0, subIndex));
-  }, [subIndex, index]);
+  const text = reduced ? phrases[0] : phrases[index].substring(0, subIndex);
 
   return (
-    <section id="home" className={styles.hero} ref={ref}>
-      {/* 3D Particle Matrix background */}
+    <section id="home" className={styles.hero}>
       <ParticleMatrix />
 
-      {/* Background orbs */}
       <div className={styles.heroBg} aria-hidden="true">
         <div className={styles.glowOrb1} />
         <div className={styles.glowOrb2} />
@@ -57,36 +59,30 @@ export default function Hero() {
       <motion.div
         className={styles.heroContent}
         initial={{ opacity: 0, y: 30 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* Badge */}
-        <motion.div
-          className={styles.badge}
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={isInView ? { opacity: 1, scale: 1 } : {}}
-          transition={{ delay: 0.2, duration: 0.5 }}
-        >
+        <div className={styles.badge}>
           <span className={styles.badgeDot} />
           Available for new projects
-        </motion.div>
+        </div>
 
-        {/* Title with typewriter */}
-        <h1 className={styles.heroTitle}>
-          I build digital
-          <br />
-          experiences that{" "}
-          <span className={styles.gradientText}>{text}</span>
-          <span className={styles.cursor}>|</span>
+        {/* The typewriter text changes constantly, so screen readers get a static label instead. */}
+        <h1 className={styles.heroTitle} aria-label="I build digital experiences that perform, scale and engage.">
+          <span aria-hidden="true">
+            I build digital
+            <br />
+            experiences that{" "}
+            <em className={styles.gradientText}>{text}</em>
+            <span className={styles.cursor}>|</span>
+          </span>
         </h1>
 
-        {/* Subtitle */}
         <p className={styles.heroSub}>
-          Full-stack engineer crafting high-performance web applications,
-          brand platforms, and scalable systems — from concept to deployment.
+          Full-stack engineer building event-driven backends in Go, Python and Java, and fast, polished
+          interfaces in React and Next.js. From concept to deployment.
         </p>
 
-        {/* Magnetic CTAs */}
         <div className={styles.heroCtas}>
           <Magnetic>
             <a href="#projects" className={styles.ctaPrimary}>
@@ -100,15 +96,23 @@ export default function Hero() {
             </a>
           </Magnetic>
         </div>
-
       </motion.div>
 
-      {/* Scroll indicator */}
-      <div className={styles.scrollDown}>
-        <span>Scroll</span>
-        <div className={styles.scrollLine} />
-      </div>
+      <ul className={styles.stats}>
+        {stats.map((s, i) => (
+          <motion.li
+            key={s.label}
+            className={styles.stat}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 + i * 0.09, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className={styles.statValue}>{s.value}</span>
+            <span className={styles.statLabel}>{s.label}</span>
+            <span className={styles.statFrom}>{s.from}</span>
+          </motion.li>
+        ))}
+      </ul>
     </section>
   );
 }
-

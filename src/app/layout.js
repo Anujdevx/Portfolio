@@ -1,4 +1,4 @@
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Inter, Space_Grotesk, JetBrains_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import CustomCursor from "@/components/CustomCursor";
 
@@ -14,31 +14,64 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Not a variable font: weight and styles must be listed.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const description =
+  "Full-stack engineer building event-driven backends in Go, Python and Java, and fast interfaces in React and Next.js. Projects: NEXUS, Gauntlet, Peerlink.";
+
 export const metadata = {
   title: "Anuj Gandhi — Full-Stack Software Engineer",
-  description:
-    "I design and build performant web applications, brand experiences, and scalable platforms. React.js · Node.js · Java · MongoDB.",
+  description,
   keywords: [
     "Full-Stack Developer",
-    "Web Developer",
-    "React Developer",
     "Software Engineer",
+    "React Developer",
+    "Next.js",
+    "Go",
+    "Python",
+    "FastAPI",
+    "Microservices",
+    "AWS Certified Solutions Architect",
     "Anuj Gandhi",
     "Portfolio",
   ],
   authors: [{ name: "Anuj Gandhi" }],
   openGraph: {
     title: "Anuj Gandhi — Full-Stack Software Engineer",
-    description:
-      "I design and build performant web applications, brand experiences, and scalable platforms.",
+    description,
     type: "website",
   },
 };
 
+export const viewport = {
+  themeColor: "#07070b",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({ children }) {
+  const fonts = [inter, spaceGrotesk, jetbrainsMono, instrumentSerif]
+    .map((f) => f.variable)
+    .join(" ");
+
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={fonts}>
       <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <div className="noise" aria-hidden="true" />
         <CustomCursor />
         {children}

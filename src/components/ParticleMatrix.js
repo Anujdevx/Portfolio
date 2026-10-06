@@ -127,7 +127,21 @@ export default function ParticleMatrix() {
   }
 
   return (
-    <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none" }}>
+    <div
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        zIndex: 0,
+        pointerEvents: "none",
+        opacity: 0.5,
+        // Fade the field out towards the edges and the bottom so it never fights the content.
+        WebkitMaskImage: "radial-gradient(ellipse 85% 75% at 50% 35%, #000 25%, transparent 78%)",
+        maskImage: "radial-gradient(ellipse 85% 75% at 50% 35%, #000 25%, transparent 78%)",
+      }}
+    >
       <Canvas
         camera={{ position: [0, 5, 10], fov: 60 }}
         gl={{ alpha: true, antialias: true }}

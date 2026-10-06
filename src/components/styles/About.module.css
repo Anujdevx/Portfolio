@@ -1,110 +1,167 @@
 .aboutSection {
   padding: 120px 0;
   position: relative;
-  background: var(--bg);
 }
 
 .container {
-  max-width: 1200px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 0 24px;
-  display: flex;
+  padding: 0 var(--page-gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   align-items: center;
-  gap: 80px;
-}
-
-.textContent {
-  flex: 1;
-}
-
-.label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--accent);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 16px;
-}
-
-.title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-bottom: 24px;
-  color: var(--text);
+  gap: 72px;
 }
 
 .description {
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   color: var(--text-secondary);
-  line-height: 1.7;
-  margin-bottom: 20px;
+  line-height: 1.8;
+  max-width: 60ch;
+  margin-bottom: 18px;
 }
 
-.actions {
-  margin-top: 40px;
+/* ── Facts ── */
+.facts {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 36px 0 40px;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: border-color var(--transition), transform var(--transition-spring);
+}
+
+.fact:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-3px);
+}
+
+.factLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 8px var(--accent-2);
+}
+
+.factValue {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 4px;
+}
+
+.factNote {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
 }
 
 .resumeBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 14px 28px;
   border-radius: var(--radius-full);
-  background: var(--gradient-hero);
-  color: #fff;
+  background: var(--text);
+  color: #0b0b12;
   font-weight: 600;
   font-size: 0.95rem;
-  transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+  transition: transform var(--transition), box-shadow var(--transition);
 }
 
 .resumeBtn:hover {
-  opacity: 0.9;
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(129, 140, 248, 0.25);
+  box-shadow: 0 10px 34px rgba(142, 144, 255, 0.35);
 }
 
+/* ── Portrait ── */
 .imageContent {
-  flex: 1;
   display: flex;
   justify-content: center;
+}
+
+.imageFrame {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Offset gradient frame behind the photo */
+.imageFrame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate(18px, 18px) rotate(2.5deg);
+  border-radius: var(--radius);
+  background: var(--gradient-hero);
+  opacity: 0.35;
+  filter: blur(0.5px);
+}
+
+.imageFrame::after {
+  content: "";
+  position: absolute;
+  inset: -28px;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 50%, rgba(142, 144, 255, 0.18), transparent 65%);
+  filter: blur(40px);
 }
 
 .imageWrapper {
   position: relative;
   width: 100%;
-  max-width: 450px;
   aspect-ratio: 4 / 5;
   border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-hover);
 }
 
 .imageOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 50%, rgba(9, 9, 11, 0.6) 100%);
+  background: linear-gradient(180deg, transparent 55%, rgba(7, 7, 11, 0.55) 100%);
   pointer-events: none;
 }
 
 @media (max-width: 992px) {
   .container {
-    flex-direction: column;
-    gap: 60px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 72px;
   }
-  
-  .textContent {
-    text-align: center;
-  }
-  
-  .imageWrapper {
-    max-width: 400px;
-  }
+
+  .imageContent { order: -1; }
+  .imageFrame { max-width: 320px; }
 }
 
 @media (max-width: 768px) {
   .aboutSection { padding: 80px 0; }
+}
+
+@media (max-width: 520px) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
 }

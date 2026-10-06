@@ -1,54 +1,50 @@
 /* ============================================
    ANUJ GANDHI — PORTFOLIO DESIGN SYSTEM
-   Premium modern dark aesthetic
+   Ink-dark base, one violet signal colour, serif-italic accents.
+   Fonts are loaded in layout.js (next/font) and exposed as
+   --font-display, --font-body, --font-mono and --font-serif.
    ============================================ */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 /* ── Tokens ── */
 :root {
-  --bg: #09090b;
-  --bg-card: #111113;
-  --bg-card-hover: #18181b;
-  --bg-elevated: #1c1c1f;
-  --bg-glass: rgba(17, 17, 19, 0.6);
+  --bg: #07070b;
+  --bg-card: #0e0e15;
+  --bg-card-hover: #13131c;
+  --bg-elevated: #181822;
+  --bg-glass: rgba(12, 12, 18, 0.62);
 
-  --border: rgba(255, 255, 255, 0.06);
-  --border-hover: rgba(255, 255, 255, 0.12);
-  --border-active: rgba(255, 255, 255, 0.2);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-hover: rgba(255, 255, 255, 0.15);
+  --border-active: rgba(255, 255, 255, 0.26);
 
-  --text: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #52525b;
-  --text-dim: #3f3f46;
+  --text: #f5f5fa;
+  --text-secondary: #a8a8bb;
+  --text-muted: #70708a;
+  --text-dim: #4a4a60;
 
-  --accent: #818cf8;
-  --accent-glow: rgba(129, 140, 248, 0.15);
-  --accent-2: #34d399;
-  --accent-2-glow: rgba(52, 211, 153, 0.12);
-  --accent-3: #f472b6;
-  --accent-3-glow: rgba(244, 114, 182, 0.12);
-  --accent-4: #38bdf8;
-  --accent-4-glow: rgba(56, 189, 248, 0.12);
+  --accent: #8e90ff;
+  --accent-glow: rgba(142, 144, 255, 0.16);
+  --accent-2: #5eead4;
+  --accent-2-glow: rgba(94, 234, 212, 0.12);
+  --accent-3: #ff7ab8;
+  --accent-3-glow: rgba(255, 122, 184, 0.12);
+  --accent-warm: #ffb86b;
 
-  --gradient-hero: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
-  --gradient-hero-muted: linear-gradient(135deg, rgba(129, 140, 248, 0.08) 0%, rgba(192, 132, 252, 0.08) 50%, rgba(244, 114, 182, 0.08) 100%);
-  --gradient-shine: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.03) 55%, transparent 60%);
+  --gradient-hero: linear-gradient(120deg, #8e90ff 0%, #c58bff 50%, #ff7ab8 100%);
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-
-  --radius: 16px;
-  --radius-sm: 10px;
-  --radius-xs: 6px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-xs: 7px;
   --radius-full: 9999px;
 
-  --shadow-card: 0 2px 8px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.2);
-  --shadow-glow: 0 0 40px rgba(129, 140, 248, 0.06);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 40px rgba(0, 0, 0, 0.3);
+  --shadow-glow: 0 0 60px rgba(142, 144, 255, 0.08);
 
   --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-spring: 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+  --page-gutter: 24px;
+  --page-max: 1200px;
 }
 
 /* ── Reset ── */
@@ -60,31 +56,85 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 88px;
   background: var(--bg);
   color-scheme: dark;
 }
 
 body {
-  font-family: var(--font-body);
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--text);
-  background: var(--bg);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-::-webkit-scrollbar { width: 5px; }
+/* Ambient backdrop: soft colour pools + a blueprint grid that fades out downward.
+   Lives on body pseudo-elements so no extra DOM is needed. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  background:
+    radial-gradient(60rem 38rem at 12% -8%, rgba(142, 144, 255, 0.11), transparent 62%),
+    radial-gradient(48rem 34rem at 96% 6%, rgba(255, 122, 184, 0.07), transparent 62%),
+    radial-gradient(44rem 30rem at 50% 108%, rgba(94, 234, 212, 0.05), transparent 62%);
+}
+
+body::after {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 0%, transparent 78%);
+}
+
+/* Slide-in animations start off to the side. `clip` (unlike `hidden`) stops that overflow from
+   widening the page on phones without turning main into a scroll container. */
+main { overflow-x: clip; }
+
+::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
 
 ::selection {
   background: var(--accent-glow);
-  color: var(--accent);
+  color: #fff;
 }
 
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
 img { display: block; max-width: 100%; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: #0b0b12;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transform: translateY(-200%);
+  transition: transform var(--transition);
+}
+
+.skip-link:focus { transform: translateY(0); }
 
 /* ── Noise overlay ── */
 .noise {
@@ -92,32 +142,38 @@ img { display: block; max-width: 100%; }
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.015;
+  opacity: 0.018;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 256px;
 }
 
-/* ── Container ── */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
+/* ── Cursor spotlight (shared by every card; see components/spotlight.js) ── */
+.spot {
+  position: relative;
+  isolation: isolate;
 }
 
-/* ── Section ── */
-.section-padding {
-  padding: 120px 0;
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(142, 144, 255, 0.11), transparent 45%);
 }
+
+.spot:hover::before { opacity: 1; }
 
 @media (max-width: 768px) {
-  .section-padding { padding: 80px 0; }
-  .container { padding: 0 20px; }
+  :root { --page-gutter: 20px; }
 }
 
 @media (max-width: 480px) {
-  .section-padding { padding: 60px 0; }
-  .container { padding: 0 16px; }
+  :root { --page-gutter: 16px; }
 }
 
 @media (min-width: 769px) {
@@ -127,4 +183,11 @@ img { display: block; max-width: 100%; }
   }
 }
 
-
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
