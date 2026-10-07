@@ -1,42 +1,43 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
 
-function Particles({ mouse }) {
-  const pointsRef = useRef();
-  const count = 40; // 40 x 40 grid
-  const spacing = 0.55;
+const SPACING = 0.55;
+const REACH = 4.5; // how far (world units) the pointer disturbs the field
 
-  // Generate grid positions
-  const { positions } = useMemo(() => {
+function Particles({ mouse, count }) {
+  const pointsRef = useRef();
+
+  // Grid positions and each point's distance from the centre never change: compute them once.
+  const { positions, dist } = useMemo(() => {
     const pos = new Float32Array(count * count * 3);
-    let i = 0;
+    const d = new Float32Array(count * count);
+    let n = 0;
     for (let x = 0; x < count; x++) {
       for (let z = 0; z < count; z++) {
-        const posX = (x - count / 2) * spacing;
-        const posZ = (z - count / 2) * spacing;
-        const posY = 0;
-        pos[i] = posX;
-        pos[i + 1] = posY;
-        pos[i + 2] = posZ;
-        i += 3;
+        const px = (x - count / 2) * SPACING;
+        const pz = (z - count / 2) * SPACING;
+        pos[n * 3] = px;
+        pos[n * 3 + 2] = pz;
+        d[n] = Math.hypot(px, pz);
+        n++;
       }
     }
-    return { positions: pos };
-  }, [count, spacing]);
+    return { positions: pos, dist: d };
+  }, [count]);
 
-  // Create point circle texture dynamically to prevent using static/placeholder assets
+  // Soft round sprite drawn once on a tiny canvas.
   const texture = useMemo(() => {
-    if (typeof window === "undefined") return null;
     const canvas = document.createElement("canvas");
     canvas.width = 16;
     canvas.height = 16;
     const ctx = canvas.getContext("2d");
     const gradient = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
-    gradient.addColorStop(0, "rgba(129, 140, 248, 1)"); // Indigo accent
-    gradient.addColorStop(0.5, "rgba(192, 132, 252, 0.5)"); // Purple accent
+    gradient.addColorStop(0, "rgba(129, 140, 248, 1)");
+    gradient.addColorStop(0.5, "rgba(192, 132, 252, 0.5)");
     gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 16, 16);
@@ -47,43 +48,33 @@ function Particles({ mouse }) {
     if (!pointsRef.current) return;
     const time = state.clock.getElapsedTime();
     const array = pointsRef.current.geometry.attributes.position.array;
-    
-    for (let x = 0; x < count; x++) {
-      for (let z = 0; z < count; z++) {
-        const i = (x * count + z) * 3;
-        const posX = array[i];
-        const posZ = array[i + 2];
-        
-        // Base wavy pattern using sine/cosine
-        const dist = Math.sqrt(posX * posX + posZ * posZ);
-        let wave = Math.sin(dist * 0.5 - time * 1.2) * 0.25;
-        
-        // Mouse displacement calculation mapping client coordinates
-        const mouseXWorld = mouse.current.x * 12;
-        const mouseZWorld = mouse.current.y * -12;
-        const dx = posX - mouseXWorld;
-        const dz = posZ - mouseZWorld;
-        const mouseDist = Math.sqrt(dx * dx + dz * dz);
-        
-        if (mouseDist < 4.5) {
-          const force = (4.5 - mouseDist) / 4.5;
-          wave += Math.sin(time * 4 - mouseDist) * 0.45 * force;
-        }
+    const mx = mouse.current.x * 12;
+    const mz = mouse.current.y * -12;
+    const reachSq = REACH * REACH;
+    const swell = time * 4;
 
-        array[i + 1] = wave;
+    for (let n = 0; n < dist.length; n++) {
+      let wave = Math.sin(dist[n] * 0.5 - time * 1.2) * 0.25;
+
+      // Pointer ripple: only do the square root for points that are actually close.
+      const dx = positions[n * 3] - mx;
+      const dz = positions[n * 3 + 2] - mz;
+      const dSq = dx * dx + dz * dz;
+      if (dSq < reachSq) {
+        const d = Math.sqrt(dSq);
+        wave += Math.sin(swell - d) * 0.45 * ((REACH - d) / REACH);
       }
+
+      array[n * 3 + 1] = wave;
     }
-    
+
     pointsRef.current.geometry.attributes.position.needsUpdate = true;
   });
 
   return (
     <points ref={pointsRef}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
         size={0.18}
@@ -97,37 +88,37 @@ function Particles({ mouse }) {
 }
 
 export default function ParticleMatrix() {
-  const [mounted, setMounted] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reduced = useReducedMotion();
+  const wrapRef = useRef(null);
   const mouse = useRef({ x: 0, y: 0 });
+  const [visible, setVisible] = useState(true);
+  // Loaded client-side only (see Hero.js), so reading window here is safe. A smaller grid on phones.
+  const [count] = useState(() => (window.innerWidth < 768 ? 28 : 40));
 
   useEffect(() => {
-    setMounted(true);
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mediaQuery.matches);
-    const handleMediaChange = (e) => setReducedMotion(e.matches);
-    mediaQuery.addEventListener("change", handleMediaChange);
+    if (reduced) return; // nothing is rendered, so there is nothing to observe
 
-    const handleMouseMove = (e) => {
-      if (mediaQuery.matches) return;
+    const onMove = (e) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
+    window.addEventListener("mousemove", onMove, { passive: true });
 
-    window.addEventListener("mousemove", handleMouseMove);
+    // Stop rendering altogether once the hero has scrolled out of view.
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    io.observe(wrapRef.current);
 
     return () => {
-      mediaQuery.removeEventListener("change", handleMediaChange);
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mousemove", onMove);
+      io.disconnect();
     };
-  }, []);
+  }, [reduced]);
 
-  if (!mounted || reducedMotion) {
-    return null;
-  }
+  if (reduced) return null;
 
   return (
     <div
+      ref={wrapRef}
       style={{
         position: "absolute",
         top: 0,
@@ -143,11 +134,12 @@ export default function ParticleMatrix() {
       }}
     >
       <Canvas
+        frameloop={visible ? "always" : "never"}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 5, 10], fov: 60 }}
-        gl={{ alpha: true, antialias: true }}
+        gl={{ alpha: true, antialias: false, powerPreference: "low-power" }}
       >
-        <ambientLight intensity={0.5} />
-        <Particles mouse={mouse} />
+        <Particles mouse={mouse} count={count} />
       </Canvas>
     </div>
   );

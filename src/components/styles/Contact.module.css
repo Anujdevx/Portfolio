@@ -25,7 +25,6 @@
   height: 420px;
   transform: translateX(-50%);
   background: radial-gradient(ellipse at center, rgba(142, 144, 255, 0.13), transparent 65%);
-  filter: blur(50px);
   pointer-events: none;
   z-index: -1;
 }

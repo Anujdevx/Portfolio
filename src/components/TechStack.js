@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import SectionHeader from "@/components/SectionHeader";
 import { spotlight } from "@/components/spotlight";
@@ -83,9 +84,13 @@ const chip = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
 };
 
-function Icon({ item }) {
+function Icon({ item, show }) {
   if (!item.slug) {
     return <span className={styles.mono}>{item.mono}</span>;
+  }
+  // Icons are fetched only once their card scrolls into view (about 30 requests off the first load).
+  if (!show) {
+    return <span className={styles.iconSlot} aria-hidden="true" />;
   }
   return (
     <span
@@ -93,6 +98,48 @@ function Icon({ item }) {
       style={{ "--icon": `url(https://cdn.simpleicons.org/${item.slug})` }}
       aria-hidden="true"
     />
+  );
+}
+
+function Group({ group: g, index }) {
+  const [seen, setSeen] = useState(false);
+
+  return (
+    <motion.div
+      className={`${styles.group} ${g.span === 3 ? styles.half : ""} spot`}
+      onMouseMove={spotlight}
+      onViewportEnter={() => setSeen(true)}
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.6, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className={styles.groupHead}>
+        <h3 className={styles.groupTitle}>{g.title}</h3>
+        <span className={styles.count}>{String(g.items.length).padStart(2, "0")}</span>
+      </div>
+
+      <motion.ul
+        className={styles.chips}
+        variants={list}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-60px" }}
+      >
+        {g.items.map((item) => (
+          <motion.li key={item.name} className={styles.chip} variants={chip}>
+            <Icon item={item} show={seen} />
+            <span>{item.name}</span>
+            {item.isNew && (
+              <>
+                <span className={styles.newDot} aria-hidden="true" />
+                <span className={styles.sr}>(new in 2026)</span>
+              </>
+            )}
+          </motion.li>
+        ))}
+      </motion.ul>
+    </motion.div>
   );
 }
 
@@ -121,41 +168,7 @@ export default function TechStack() {
 
         <div className={styles.grid}>
           {groups.map((g, i) => (
-            <motion.div
-              key={g.title}
-              className={`${styles.group} ${g.span === 3 ? styles.half : ""} spot`}
-              onMouseMove={spotlight}
-              initial={{ opacity: 0, y: 32 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.6, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className={styles.groupHead}>
-                <h3 className={styles.groupTitle}>{g.title}</h3>
-                <span className={styles.count}>{String(g.items.length).padStart(2, "0")}</span>
-              </div>
-
-              <motion.ul
-                className={styles.chips}
-                variants={list}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-60px" }}
-              >
-                {g.items.map((item) => (
-                  <motion.li key={item.name} className={styles.chip} variants={chip}>
-                    <Icon item={item} />
-                    <span>{item.name}</span>
-                    {item.isNew && (
-                      <>
-                        <span className={styles.newDot} aria-hidden="true" />
-                        <span className={styles.sr}>(new in 2026)</span>
-                      </>
-                    )}
-                  </motion.li>
-                ))}
-              </motion.ul>
-            </motion.div>
+            <Group key={g.title} group={g} index={i} />
           ))}
         </div>
       </div>

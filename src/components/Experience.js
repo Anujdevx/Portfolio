@@ -2,8 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SectionHeader from "@/components/SectionHeader";
 import { spotlight } from "@/components/spotlight";
 import useMedia from "@/components/useMedia";
@@ -89,28 +87,40 @@ export default function Experience() {
   const horizontal = isDesktop && !reduced;
 
   // Desktop: pin the section and scroll the timeline sideways.
+  // GSAP is loaded on demand, so phones (and reduced-motion users) never download it.
   useEffect(() => {
     if (!horizontal) return;
 
-    gsap.registerPlugin(ScrollTrigger);
-    // gsap.context reverts the pin spacer on cleanup so React's DOM stays intact.
-    const ctx = gsap.context(() => {
-      const scrollWidth = timelineRef.current.scrollWidth - window.innerWidth;
-      gsap.to(timelineRef.current, {
-        x: -scrollWidth,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          pin: true,
-          scrub: 1.2,
-          start: "top top",
-          end: () => `+=${scrollWidth + 200}`,
-          invalidateOnRefresh: true,
-        },
-      });
-    }, sectionRef);
+    let cancelled = false;
+    let ctx;
 
-    return () => ctx.revert();
+    (async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+      if (cancelled) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+      // gsap.context reverts the pin spacer on cleanup so React's DOM stays intact.
+      ctx = gsap.context(() => {
+        const scrollWidth = timelineRef.current.scrollWidth - window.innerWidth;
+        gsap.to(timelineRef.current, {
+          x: -scrollWidth,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            pin: true,
+            scrub: 1.2,
+            start: "top top",
+            end: () => `+=${scrollWidth + 200}`,
+            invalidateOnRefresh: true,
+          },
+        });
+      }, sectionRef);
+    })();
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, [horizontal]);
 
   return (

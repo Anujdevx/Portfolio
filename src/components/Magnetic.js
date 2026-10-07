@@ -1,47 +1,31 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { motion, useSpring } from "framer-motion";
+import { useRef } from "react";
+import { motion, useSpring, useReducedMotion } from "framer-motion";
+
+const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
 
 export default function Magnetic({ children }) {
   const ref = useRef(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mediaQuery.matches);
-    const handleMediaChange = (e) => setReducedMotion(e.matches);
-    mediaQuery.addEventListener("change", handleMediaChange);
-    return () => mediaQuery.removeEventListener("change", handleMediaChange);
-  }, []);
-
-  const handleMouseMove = (e) => {
-    if (reducedMotion || !ref.current) return;
-    const { clientX, clientY } = e;
-    const rect = ref.current.getBoundingClientRect();
-    const x = clientX - (rect.left + rect.width / 2);
-    const y = clientY - (rect.top + rect.height / 2);
-    // Pull factor: 35% of the distance to the cursor
-    setPosition({ x: x * 0.35, y: y * 0.35 });
-  };
-
-  const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
-  };
-
-  const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
+  const reduced = useReducedMotion();
   const x = useSpring(0, springConfig);
   const y = useSpring(0, springConfig);
 
-  useEffect(() => {
-    x.set(position.x);
-    y.set(position.y);
-  }, [position, x, y]);
-
-  if (reducedMotion) {
+  if (reduced) {
     return <div style={{ display: "inline-block" }}>{children}</div>;
   }
+
+  const handleMouseMove = (e) => {
+    const rect = ref.current.getBoundingClientRect();
+    // Pull factor: 35% of the distance from the element's centre to the cursor.
+    x.set((e.clientX - (rect.left + rect.width / 2)) * 0.35);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * 0.35);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
 
   return (
     <motion.div

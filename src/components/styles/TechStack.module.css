@@ -125,6 +125,12 @@
 
 .chip:hover .icon { background: var(--accent); }
 
+.iconSlot {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
 /* Text stand-in for technologies without an icon (REST, WebSockets, AWS) */
 .mono {
   display: inline-grid;

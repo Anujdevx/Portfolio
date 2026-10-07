@@ -118,7 +118,6 @@
   border-radius: var(--radius);
   background: var(--gradient-hero);
   opacity: 0.35;
-  filter: blur(0.5px);
 }
 
 .imageFrame::after {
@@ -127,7 +126,6 @@
   inset: -28px;
   z-index: -1;
   background: radial-gradient(circle at 50% 50%, rgba(142, 144, 255, 0.18), transparent 65%);
-  filter: blur(40px);
 }
 
 .imageWrapper {

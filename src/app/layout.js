@@ -20,12 +20,12 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-// Not a variable font: weight and styles must be listed.
+// Not a variable font: weight and style must be listed. Only the italic is ever used.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-serif",
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
+  style: "italic",
   display: "swap",
 });
 

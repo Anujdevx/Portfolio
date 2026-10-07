@@ -1,12 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import ParticleMatrix from "@/components/ParticleMatrix";
+import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { motion, useReducedMotion, useInView } from "framer-motion";
 import Magnetic from "@/components/Magnetic";
 import styles from "./styles/Hero.module.css";
 
+// three.js + react-three-fiber are the heaviest thing on the page. Load them after the
+// first paint instead of in the initial bundle.
+const ParticleMatrix = dynamic(() => import("@/components/ParticleMatrix"), { ssr: false });
+
 const phrases = ["perform.", "scale.", "engage."];
+// The typed word sits in a box as wide as the longest phrase, so the headline never
+// re-wraps (and the page never jumps) while the text grows and shrinks.
+const longest = phrases.reduce((a, b) => (b.length > a.length ? b : a));
 
 // Numbers come from the NEXUS and Gauntlet write-ups (see Projects.js).
 const stats = [
@@ -17,15 +24,23 @@ const stats = [
 ];
 
 export default function Hero() {
+  const ref = useRef(null);
   const reduced = useReducedMotion();
+  const inView = useInView(ref);
 
-  // Typewriter: type a phrase, hold, delete it, move to the next.
+  const [showMatrix, setShowMatrix] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShowMatrix(true), 600);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Typewriter: type a phrase, hold, delete it, move to the next. Paused while off-screen.
   const [index, setIndex] = useState(0);
   const [subIndex, setSubIndex] = useState(0);
   const [reverse, setReverse] = useState(false);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !inView) return;
 
     const holding = !reverse && subIndex === phrases[index].length + 1;
     const timeout = setTimeout(
@@ -42,13 +57,13 @@ export default function Hero() {
       holding ? 2200 : reverse ? 60 : 120
     );
     return () => clearTimeout(timeout);
-  }, [subIndex, reverse, index, reduced]);
+  }, [subIndex, reverse, index, reduced, inView]);
 
   const text = reduced ? phrases[0] : phrases[index].substring(0, subIndex);
 
   return (
-    <section id="home" className={styles.hero}>
-      <ParticleMatrix />
+    <section id="home" className={styles.hero} ref={ref}>
+      {showMatrix && <ParticleMatrix />}
 
       <div className={styles.heroBg} aria-hidden="true">
         <div className={styles.glowOrb1} />
@@ -73,8 +88,16 @@ export default function Hero() {
             I build digital
             <br />
             experiences that{" "}
-            <em className={styles.gradientText}>{text}</em>
-            <span className={styles.cursor}>|</span>
+            <span className={styles.typeBox}>
+              <span className={styles.typeSizer}>
+                <em className={styles.gradientText}>{longest}</em>
+                <span className={styles.cursor}>|</span>
+              </span>
+              <span>
+                <em className={styles.gradientText}>{text}</em>
+                <span className={`${styles.cursor} ${styles.cursorBlink}`}>|</span>
+              </span>
+            </span>
           </span>
         </h1>
 

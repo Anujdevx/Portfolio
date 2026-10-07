@@ -381,9 +381,7 @@
   gap: 6px;
   padding: 5px 11px;
   border-radius: var(--radius-full);
-  background: rgba(7, 7, 11, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(7, 7, 11, 0.86);
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 0.62rem;

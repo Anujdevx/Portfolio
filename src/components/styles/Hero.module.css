@@ -25,7 +25,7 @@
 .glowOrb3 {
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
+  will-change: transform;
 }
 
 .glowOrb1 {
@@ -73,7 +73,7 @@
 
 /* Content */
 .heroContent {
-  max-width: 880px;
+  max-width: 1100px;
   text-align: center;
   position: relative;
   z-index: 2;
@@ -86,9 +86,7 @@
   padding: 7px 16px 7px 14px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.05);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 500;
@@ -138,8 +136,20 @@
   color: var(--accent-3);
   margin-left: 2px;
   font-weight: 300;
-  animation: blink 0.8s step-end infinite;
 }
+
+.cursorBlink { animation: blink 0.8s step-end infinite; }
+
+/* Typed word: a one-cell grid. The hidden sizer holds the width of the longest phrase;
+   the live text overlays it, left-aligned. */
+.typeBox {
+  display: inline-grid;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.typeBox > span { grid-area: 1 / 1; }
+.typeSizer { visibility: hidden; }
 
 @keyframes blink {
   from, to { opacity: 1; }
@@ -211,9 +221,7 @@
   grid-template-columns: repeat(4, 1fr);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(12, 12, 18, 0.78);
   overflow: hidden;
 }
 
